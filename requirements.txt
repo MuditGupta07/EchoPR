@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+PyGithub
+google-generativeai
+python-dotenv
+aiosqlite
+pydantic
