@@ -83,9 +83,8 @@ class PRReviewResponse(BaseModel):
     reviews: List[PRReviewItem] = Field(description="A list of individual PR review comments.")
 
 # Helper to authenticate with GitHub App Integration
-def get_github_client() -> Github:
+def get_github_client(installation_id: int) -> Github:
     app_id = int(os.environ["GITHUB_APP_ID"])
-    installation_id = int(os.environ["GITHUB_INSTALLATION_ID"])
     private_key_path = os.environ["GITHUB_PRIVATE_KEY_PATH"]
         
     with open(private_key_path, "r", encoding="utf-8") as f:
@@ -104,7 +103,8 @@ async def process_pull_request(payload: dict):
         
         previous_mistakes = await fetch_previous_mistakes(github_username)
         
-        g = get_github_client()
+        installation_id = payload["installation"]["id"]
+        g = get_github_client(installation_id)
         repo = g.get_repo(repo_name)
         pr = repo.get_pull(pr_number)
         files = pr.get_files()
@@ -153,7 +153,8 @@ async def process_conversation(payload: dict):
     try:
         pr_number = payload["pull_request"]["number"]
         repo_name = payload["repository"]["full_name"]
-        g = get_github_client()
+        installation_id = payload["installation"]["id"]
+        g = get_github_client(installation_id)
         repo = g.get_repo(repo_name)
         pr = repo.get_pull(pr_number)
         
@@ -190,7 +191,8 @@ async def process_auto_fix(payload: dict):
     try:
         pr_number = payload["issue"]["number"]
         repo_name = payload["repository"]["full_name"]
-        g = get_github_client()
+        installation_id = payload["installation"]["id"]
+        g = get_github_client(installation_id)
         repo = g.get_repo(repo_name)
         pr = repo.get_pull(pr_number)
         bot_username = "echopr"
